@@ -1,0 +1,41 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Node.js
+node_modules/
+npm-debug.log*
+
+# Build outputs
+build/
+dist/
+*.apk
+*.exe
+*.zip
+
+# Android
+.gradle/
+local.properties
+*.jks
+*.keystore
+
+# Security
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.ultracam-personal-key/
+
+# Recordings and logs
+recordings/
+*.log
+
+# IDE and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
