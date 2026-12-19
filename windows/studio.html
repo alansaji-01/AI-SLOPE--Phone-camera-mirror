@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UltraCam Studio</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--bg:#101517;--line:#2c353a;--sub:#9fadb4;--a:#adf8d4;--ink:#f4f8f9}
+body{margin:0;background:var(--bg);font:15px/1.5 'Segoe UI',Arial,'Liberation Sans',sans-serif;color:var(--ink)}
+body,html{min-height:100%}button,select{font:inherit;color:inherit}
+button,select{border:1px solid #394349;padding:10px 14px;border-radius:10px;background:#20292d;cursor:pointer;font-weight:550;transition:background .15s}
+button:hover{background:#304046}button:disabled{opacity:.38;cursor:default}
+button:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--a);outline-offset:3px}
+header,.h,.brand,.tools,.state,.above,.row{display:flex;align-items:center;gap:12px}
+header{justify-content:space-between;padding:0 4.3vw;border-bottom:1px solid var(--line);height:76px}
+.brand{font-size:22px;font-weight:650;letter-spacing:-.8px}
+.logo{width:31px;height:27px;border:2px solid var(--a);border-radius:8px;display:grid;place-items:center}
+.logo:after{content:"";border-radius:50%;border:3px solid var(--a);width:10px;height:10px}
+.state{font-size:14px;color:var(--sub);gap:8px}
+.state:before{content:"";background:currentColor;height:8px;width:8px;border-radius:100%}
+.state.live{color:var(--a)}
+.quit{background:transparent;border:none;color:var(--sub);margin-left:10px;font-size:14px}
+main{width:min(1160px,92vw);margin:5.5vh auto 30px}
+#pair{display:grid;grid-template-columns:1.06fr .94fr;background:#151c1f;border:1px solid var(--line);border-radius:22px;overflow:hidden;max-width:1000px;margin:auto}
+.left{padding:clamp(24px,4vw,55px)}
+h1,h2,p{margin:0}h1{font-size:clamp(28px,3vw,42px);line-height:1.13;letter-spacing:-1.5px;font-weight:610}
+p{color:var(--sub)}.lead{max-width:40ch;margin:14px 0 28px;font-size:16px;line-height:1.55}
+label,.eyebrow{display:block;font-size:13px;color:#bac7cc;margin-bottom:8px;font-weight:550}
+select{width:100%;text-overflow:ellipsis;white-space:nowrap;font-weight:400}
+.address{margin:22px 0 24px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+#ip{font:500 24px Consolas,monospace;letter-spacing:.1px;color:var(--a)}
+small{color:var(--sub)}
+#key{display:grid;grid-template-columns:repeat(4,minmax(46px,1fr));gap:6px;max-width:390px;user-select:all}
+#key span{font:500 18px Consolas,monospace;letter-spacing:1px;border:1px solid var(--line);text-align:center;padding:9px 4px;border-radius:8px;background:#101517}
+#key span:nth-child(n+6){color:var(--a)}
+.link{color:var(--a);border:none;background:none;padding:6px 2px;font-size:14px}
+#renew{margin-top:13px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.right{border-left:1px solid var(--line);background:radial-gradient(ellipse at center top,#233532,#172122 75%);padding:35px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+#qr{background:white;max-width:min(100%,285px);border-radius:14px;display:block;aspect-ratio:1;width:100%;height:auto;image-rendering:pixelated}
+h2{font-size:22px;letter-spacing:-.65px;font-weight:600}
+.right h2{margin:24px 0 8px}.right p{max-width:34ch;font-size:14px;line-height:1.6}
+details{max-width:1000px;margin:18px auto;padding:4px 0;color:var(--sub);font-size:14px}summary{cursor:pointer;color:#ccd6d9}
+li{margin-bottom:8px}strong{color:#e1eaee}
+.above{justify-content:space-between;margin-bottom:14px;flex-wrap:wrap}
+#stage{background:#000;aspect-ratio:16/9;position:relative;overflow:hidden;border-radius:16px;display:grid;place-items:center;max-height:64vh;margin:auto}
+#video{display:block;position:absolute;width:100%;height:100%;object-fit:contain}
+#stageMsg{position:absolute;max-width:500px;text-align:center;padding:18px}
+.stat{font-variant-numeric:tabular-nums;color:#bcc6ca;font-size:14px}
+#recording{color:#ffa4a4}
+.tools{margin:16px 0;flex-wrap:wrap;gap:8px}
+.tools button{font-size:14px;flex-grow:1}.tools button.primary{background:var(--a);color:#0f2920;border-color:var(--a)}
+.tools button.danger{background:#9c343a;color:white;border-color:#b34a51}
+#disconnect{color:#ffb8b8}
+#saved{overflow-wrap:anywhere;font-size:14px}
+#alert{max-width:1000px;color:#ffd58d;margin:0 auto 14px;font-size:15px}
+#alert:empty{display:none}
+#retry{margin-top:16px}
+body.clean{background:#000;overflow:hidden}body.clean header,body.clean .tools,body.clean details,body.clean .above,body.clean #alert,body.clean #saved{display:none}
+body.clean main{margin:0}body.clean #pair{display:none!important}body.clean #studio[hidden]{display:block!important}body.clean #stageMsg{display:none}body.clean #stage{position:fixed;inset:0;width:100%;height:100%;aspect-ratio:auto;max-height:none;border-radius:0}
+[hidden]{display:none!important}
+@media(max-width:760px){header{height:62px}.brand{font-size:18px}.state{font-size:12px}.quit{margin:0;padding:5px}main{margin-top:20px}#pair{grid-template-columns:1fr}.right{grid-row:1;border:0;border-bottom:1px solid var(--line);padding:22px}#qr{width:170px}.right h2{margin:12px 0 4px;font-size:19px}.left{padding:24px}.lead{font-size:14px;margin-bottom:16px}}
+@supports not (aspect-ratio:1){
+ .logo{margin-right:10px}.state:before,#tag:before{margin-right:7px}
+ .row>.stack+.stack{margin-left:12px}.segment button+button{margin-left:4px}
+ .tools button{margin-right:6px;margin-top:5px}#stage{height:54vh}
+}
+</style></head>
+<body>
+<header><div class="brand"><i class="logo"></i>UltraCam Studio</div><div class="h"><span id="state" class="state">Starting receiver</span><button class="quit" id="quit">Quit</button></div></header>
+<main>
+<div role="alert" id="alert"></div>
+<section id="pair">
+<div class="left">
+<h1>Pair your phone</h1>
+<p class="lead">Connect both devices to the same private Wi-Fi network, or turn on USB tethering on your phone.</p>
+<label for="network">Laptop connection</label>
+<select id="network" aria-label="Network adapter"></select>
+<button id="retry" hidden>Check again</button>
+<div id="manual" hidden>
+<div class="address"><div><div class="eyebrow">Laptop address</div><div id="ip"></div></div></div>
+<div class="eyebrow">Pairing key for manual entry</div>
+<div id="key"></div>
+<div id="renew"><small id="expiry"></small><button id="fresh" class="link">New key</button></div>
+</div></div>
+<div class="right"><canvas id="qr" width="360" height="360" hidden aria-label="Pairing QR code"></canvas>
+<h2 id="qrTitle">Looking for a network</h2>
+<p id="help">Select your private network to create a pairing code.</p></div>
+</section>
+<section id="studio" hidden>
+<div class="above"><h2 id="mode">Starting camera</h2><div class="stat" id="stats"></div><div id="recording"></div></div>
+<div id="stage"><canvas id="video" hidden width="1280" height="720"></canvas><p id="stageMsg" role="status">Waiting for the first frame…</p></div>
+<div class="tools">
+<button id="record" class="primary">Record</button>
+<button id="photo">Snapshot</button>
+<button id="monitor">Listen</button>
+<button id="turn">Rotate 90°</button>
+<button id="mirror">Mirror</button>
+<button id="clean">Clean view</button>
+<button id="disconnect">Disconnect</button>
+</div>
+</section>
+<div id="saved"></div>
+<details><summary>Connection, recording and webcam help</summary>
+<ul>
+<li>Install the UltraCam APK first. Use your phone's QR reader, or open UltraCam and type the address and all seven groups. Only scan a code displayed by your own PC. Start with the rear camera at 1080p and 30 FPS.</li>
+<li>If Windows asks, allow the receiver on trusted private networks only. Select the Ethernet or USB adapter when tethering. VPNs and guest networks can prevent a direct connection.</li>
+<li>Record saves the original H.264 stream as MKV in your Videos folder. If the phone mic is on, recording includes sound even when Listen is off. Rotate and Mirror affect preview and snapshots only.</li>
+<li>For a webcam, use <strong>Clean view</strong> and capture this window in OBS Studio. Fit the source to the canvas and click <strong>Start Virtual Camera</strong> in OBS. Stop sharing before pressing Escape or double-clicking to return. A disconnect blanks the clean view to protect the next key. OBS Virtual Camera carries video only.</li>
+<li>Keep this app open while streaming. Press Quit to stop the receiver. A connection loss ends recording. For privacy, restarting needs a new pairing key.</li>
+</ul></details>
+</main>
+<script>
+'use strict';
+if(sessionStorage.getItem('uc-clean')==='yes')document.body.classList.add('clean');
+const $=id=>document.getElementById(id),video=$('video'),ctx=video.getContext('2d',{alpha:false});
+let state={},serial=-1,ctrl,codec,haveKey=false,sound,until=0,listen=false,flip=false,turn=0,frameSeen=false;
+let prevQR='',prevN='',busy=false,clientIssue='',quitting=false,streamRetry,viewer=0;
+function duration(ms){const s=Math.floor(ms/1000);return [Math.floor(s/3600),Math.floor(s/60)%60,s%60].map(n=>String(n).padStart(2,'0')).join(':')}
+function printQR(matrix){
+  const c=$('qr'),g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,360,360);g.fillStyle='#081013';
+  matrix.forEach((row,y)=>{[...row].forEach((v,x)=>{if(v==='1')g.fillRect(32+x*8,32+y*8,8,8)})});
+}
+function render(s){
+  if(quitting)return;
+  state=s;
+  $('alert').textContent=s.fileError||s.warning||clientIssue||s.notice||(s.blocked?'Pairing paused. Retry in '+s.blocked+'s.':'');
+  $('state').textContent=s.role;$('state').classList.toggle('live',s.live);
+  $('pair').hidden=s.paired;$('studio').hidden=!s.paired;
+  const options=JSON.stringify([s.available,s.ip]);
+  if(options!==prevN){
+    prevN=options;$('network').textContent='';
+    if(!s.ip)$('network').add(new Option(s.available.length?'Select a network':'No private IPv4 network',''));
+    for(const n of s.available)$('network').add(new Option(n.name+'  ·  '+n.ip,n.ip));
+    $('network').value=s.ip;
+  }
+  $('retry').hidden=!!s.ip;$('network').disabled=s.binding||!s.available.length;
+  $('manual').hidden=!s.key;$('ip').textContent=s.ip;
+  if(s.key!==prevQR){
+    prevQR=s.key;$('key').textContent='';
+    for(const part of s.key.match(/.{4}/g)||[]){let span=document.createElement('span');span.textContent=part;$('key').append(span)}
+    printQR(s.qr);$('qr').hidden=!s.key;
+  }
+  $('qrTitle').textContent=s.key?'Scan to pair':'Choose a connection';
+  $('help').textContent=s.key?'Use your phone’s QR reader to open UltraCam. Check the address, then tap Start streaming. You can also enter the details manually.':'Select an adapter with a private IPv4 address.';
+  $('expiry').textContent='Expires in '+duration(s.seconds*1000).slice(3);
+  if(s.session!==serial){
+    serial=s.session;stopViewer();clientIssue='';if(s.paired)openStream(serial);
+
+  }
+  const m=s.mode;
+  $('mode').textContent=m?m.width+' × '+m.height+'  ·  H.264':'Connecting';
+  $('stats').textContent=s.live?s.fps+' fps   ·   '+s.mbps+' Mbps   ·   '+duration(s.elapsed):'';
+  $('recording').textContent=s.recording?(s.recordBytes?'● REC  '+duration(s.recordMs)+'   '+(s.recordBytes/1e6).toFixed(1)+' MB':'Waiting for key frame…'):'';
+  $('record').textContent=s.recording?'Stop recording':'Record';
+  $('record').classList.toggle('danger',s.recording);
+  $('record').disabled=!s.live;$('photo').disabled=!frameSeen;$('clean').disabled=!frameSeen;
+  $('monitor').disabled=!m?.mic;$('monitor').textContent=!m?.mic?'Mic off':listen?'Mute preview':'Listen';
+  const saved=$('saved');saved.textContent='';
+  if(s.last||s.recording){
+    saved.append(document.createTextNode(s.recording?'Saving in '+s.dir+'  ': 'Last clip   '+s.last+'  '));
+    const b=document.createElement('button');b.className='link';b.textContent='Open folder';b.onclick=()=>action('folder');saved.append(b);
+  }
+}
+async function refresh(){
+  if(busy||quitting)return;
+  busy=true;
+  try{const r=await fetch('state',{cache:'no-store'});if(!r.ok)throw Error();render(await r.json())}
+  catch(e){if(!quitting){$('alert').textContent='Receiver offline. Relaunch UltraCam from the extracted folder.';stopViewer();serial=-1}}
+  finally{busy=false}
+}
+async function action(op){
+  try{
+    const r=await fetch(op,{method:'POST',headers:{'X-UltraCam':'studio'}});
+    if(!r.ok)throw Error();
+    if(op==='quit'){quitting=true;stopViewer();document.body.classList.remove('clean');document.querySelector('main').textContent='Receiver closed. You can close this window.';$('state').textContent='Offline';$('quit').hidden=true;return}
+    clientIssue='';render(await r.json());
+  }catch{clientIssue='Action unavailable. Check your connection and try again.'}
+}
+function stopViewer(){
+  viewer++;clearTimeout(streamRetry);ctrl?.abort();ctrl=null;resetDecoder();
+  sound?.close().catch(()=>{});sound=null;listen=false;until=0;frameSeen=false;
+  video.hidden=true;ctx.clearRect(0,0,video.width,video.height);$('stageMsg').hidden=false;$('stageMsg').textContent='Waiting for the first frame…';
+}
+function resetDecoder(){if(codec&&codec.state!=='closed')codec.close();codec=null;haveKey=false}
+function picture(f){
+  try{
+    const w=f.displayWidth,h=f.displayHeight,odd=turn%2;
+    if(video.width!==(odd?h:w)||video.height!==(odd?w:h)){video.width=odd?h:w;video.height=odd?w:h}
+    ctx.save();ctx.translate(video.width/2,video.height/2);ctx.scale(flip?-1:1,1);ctx.rotate(turn*Math.PI/2);ctx.drawImage(f,-w/2,-h/2,w,h);ctx.restore();
+    video.hidden=false;$('stageMsg').hidden=true;frameSeen=true;
+  }finally{f.close()}
+}
+function decode(kind,ms,data){
+  if(!window.VideoDecoder){$('stageMsg').textContent='Open the private receiver link in an up-to-date Microsoft Edge or Chrome browser.';return}
+  if(codec?.decodeQueueSize>8){resetDecoder()}
+  if(kind===1&&!codec){
+    if(data.length<8)return;
+    const spec='avc1.'+[...data.slice(5,8)].map(x=>x.toString(16).padStart(2,'0')).join('');
+    codec=new VideoDecoder({output:picture,error:()=>{resetDecoder();$('stageMsg').hidden=false;$('stageMsg').textContent='Decoder unavailable. Try 1080p at 30 FPS in Edge.'}});
+    codec.configure({codec:spec,optimizeForLatency:true,hardwareAcceleration:'no-preference'});
+  }
+  if(!codec||(!haveKey&&kind!==1))return;
+  haveKey=true;codec.decode(new EncodedVideoChunk({type:kind===1?'key':'delta',timestamp:ms*1000,data}));
+}
+function audio(data){
+  if(!listen||!sound||sound.state!=='running')return;
+  const raw=new DataView(data.buffer,data.byteOffset,data.byteLength);
+  const b=sound.createBuffer(1,data.length/2,48000),samples=b.getChannelData(0);
+  for(let i=0;i<samples.length;i++)samples[i]=raw.getInt16(2*i,true)/32768;
+  const node=sound.createBufferSource();node.buffer=b;node.connect(sound.destination);
+  const t=sound.currentTime;if(until<t||until>t+.32)until=t+.055;
+  node.start(until);until+=b.duration;
+}
+async function openStream(session){
+  const id=++viewer;ctrl=new AbortController();
+  try{
+    const res=await fetch('stream',{signal:ctrl.signal});if(!res.ok)throw Error();
+    const rd=res.body.getReader();let buf=new Uint8Array(13),off=0,kind=0,ms=0;
+    for(;;){
+      const {done,value}=await rd.read();if(done||viewer!==id)break;
+      let i=0;
+      while(i<value.length){
+        const len=Math.min(value.length-i,buf.length-off);buf.set(value.subarray(i,i+len),off);i+=len;off+=len;
+        if(off===buf.length){
+          off=0;
+          if(!kind){
+            const v=new DataView(buf.buffer);kind=buf[0];ms=Number(v.getBigUint64(1));const size=v.getUint32(9);
+            if(!size||size>12582912||kind<1||kind>3)throw Error();
+            buf=new Uint8Array(size);
+          }else{
+            try{if(kind===3)audio(buf);else decode(kind,ms,buf)}
+            catch{resetDecoder();$('stageMsg').textContent='Decoder error. Restart with a lower camera setting.';$('stageMsg').hidden=false}
+            kind=0;buf=new Uint8Array(13);
+          }
+        }
+      }
+    }
+  }catch(e){if(e.name==='AbortError')return}
+  if(viewer===id&&serial===session&&state.paired&&!quitting){
+    resetDecoder();video.hidden=true;ctx.clearRect(0,0,video.width,video.height);frameSeen=false;
+    $('stageMsg').hidden=false;$('stageMsg').textContent='Reconnecting preview…';
+    streamRetry=setTimeout(()=>openStream(session),850);
+  }
+}
+$('network').onchange=e=>{if(e.target.value)action('bind/'+e.target.value)};
+$('retry').onclick=()=>state.available.length?action('bind/'+(state.available[0].ip)):refresh();
+$('fresh').onclick=()=>action('rotate');
+$('quit').onclick=()=>action('quit');
+$('record').onclick=()=>action(state.recording?'finish':'record');
+$('disconnect').onclick=()=>action('disconnect');
+$('turn').onclick=()=>{turn=(turn+1)%4};
+$('mirror').onclick=()=>{flip=!flip;$('mirror').textContent=flip?'Unmirror':'Mirror'};
+$('monitor').onclick=async()=>{
+  try{if(listen){listen=false;await sound.close();sound=null;until=0}else{sound=new AudioContext();await sound.resume();listen=true}}
+  catch{listen=false;clientIssue='Audio output is unavailable.'}
+  refresh();
+};
+$('clean').onclick=()=>{sessionStorage.setItem('uc-clean','yes');document.body.classList.add('clean')};
+function leaveClean(){
+  if(!document.body.classList.contains('clean'))return;
+  if(!state.paired&&!confirm('Stop sharing this window in OBS first. Exit clean view and reveal the pairing key?'))return;
+  sessionStorage.removeItem('uc-clean');document.body.classList.remove('clean');
+}
+$('stage').ondblclick=leaveClean;
+addEventListener('keydown',e=>{if(e.key==='Escape')leaveClean()});
+$('photo').onclick=()=>video.toBlob(blob=>{if(!blob)return;const link=document.createElement('a');link.href=URL.createObjectURL(blob);link.download='UltraCam-'+Date.now()+'.png';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),5000)},'image/png');
+addEventListener('pagehide',()=>{
+  if(!quitting)fetch('leave',{method:'POST',keepalive:true,headers:{'X-UltraCam':'studio'}}).catch(()=>{});
+});
+refresh();setInterval(refresh,750);
+</script></body></html>

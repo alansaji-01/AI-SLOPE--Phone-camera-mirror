@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline';form-action 'none';base-uri 'none'">
+<title>UltraCam</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--bg:#101517;--line:#303a3e;--sub:#a5b3b9;--accent:#adf8d4}
+body{margin:0;background:var(--bg);font:15px/1.42 Roboto,Arial,'Liberation Sans',sans-serif;color:#f5f8f9;-webkit-tap-highlight-color:transparent}
+main{margin:auto;max-width:520px;padding:22px 21px 30px}
+header, .row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:10px;font-size:21px;letter-spacing:-.85px;font-weight:680}
+.logo{width:29px;height:26px;border:2px solid var(--accent);border-radius:8px;display:grid;place-items:center}
+.logo:after{content:"";border-radius:50%;border:3px solid var(--accent);width:9px;height:9px}
+#tag{font-size:12px;letter-spacing:.4px;color:var(--sub);display:flex;align-items:center;gap:7px}
+#tag:before{content:"";width:7px;height:7px;background:currentColor;border-radius:50%}
+#tag.on{color:var(--accent)}
+h1{font-size:28px;letter-spacing:-1px;line-height:1.15;margin:29px 0 8px;font-weight:620}
+p{margin:0;color:var(--sub);font-size:14px}
+label,.label{display:block;font-weight:550;font-size:14px;margin:18px 0 7px}
+input,select,button{font:inherit;border-radius:12px;min-height:48px;border:1px solid var(--line);color:#f3f7f8;background:#1b2326;padding:12px;width:100%;outline:none}
+input:focus,select:focus,button:focus-visible{border-color:var(--accent)}
+input::placeholder{color:#84939a}input{font-variant-numeric:tabular-nums}
+#key{font:14px monospace;letter-spacing:.15px}
+select{padding:10px}
+.stack{flex:1;min-width:0}.stack.small{flex:.68}
+fieldset{border:0;padding:0;margin:0;min-width:0}
+.segment{display:flex;gap:5px;padding:4px;border-radius:13px;background:#1b2326;border:1px solid var(--line)}
+.segment button{padding:6px 5px;border:0;min-height:35px;color:var(--sub);background:none;font-size:14px}
+.segment button[aria-pressed=true]{background:#384649;color:#fff;font-weight:600;border-radius:9px}
+.audio{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:14px 0;margin:19px 0 0}
+.audio span{font-size:15px}.audio small{display:block;font-size:12px;color:var(--sub);margin-top:2px;font-weight:400}
+input[type=checkbox]{-webkit-appearance:none;appearance:none;height:26px;min-height:0;width:46px;padding:3px;border:0;background:#3a464a;border-radius:25px;display:block;flex:none}
+input[type=checkbox]:after{display:block;content:"";height:20px;width:20px;background:#fff;border-radius:50%}
+input:checked{background:var(--accent)}
+input:checked:after{transform:translateX(20px);background:#112b22}
+#action{font-weight:700;font-size:16px;border:0;color:#112b22;background:var(--accent);min-height:55px;margin-top:18px}
+#action.stop{color:#fff;background:#ac4147}
+#message{min-height:40px;line-height:1.42;color:var(--accent);margin-top:11px;text-align:center;font-size:13px}
+#live{margin-top:30px;border:1px solid #32504a;border-radius:18px;background:#162c27;padding:25px 20px}
+#live h2{font-weight:600;margin:0 0 8px;font-size:19px}
+#live p{color:#b4d5c6}
+#live .pulse{border:3px solid #aaf6d2;border-radius:50%;width:38px;height:38px;box-shadow:0 0 0 8px #24463b;margin:12px 8px 28px}
+[hidden]{display:none!important}
+@supports not (aspect-ratio:1){
+ .logo{margin-right:10px}.state:before,#tag:before{margin-right:7px}
+ .row>.stack+.stack{margin-left:12px}.segment button+button{margin-left:4px}
+ .tools button{margin-right:6px;margin-top:5px}#stage{height:54vh}
+}
+</style></head><body>
+<main>
+<header><div class="brand"><i class="logo"></i>UltraCam</div><span id="tag">Offline</span></header>
+<h1 id="title">Connect your camera</h1>
+<p id="subtitle">Use the details on your Windows receiver. Check the address before you start.</p>
+<fieldset id="panel">
+<label for="ip">Laptop address</label><input id="ip" inputmode="decimal" maxlength="15" placeholder="192.168.1.24" autocomplete="off">
+<label for="key">Pairing key</label><input id="key" autocomplete="off" spellcheck="false" autocapitalize="none" maxlength="42" placeholder="Scan the PC code or enter the key">
+<div class="row"><div class="stack"><div class="label">Lens</div><div class="segment" id="lens"><button data-id="1" aria-pressed="true">Rear</button><button data-id="0" aria-pressed="false">Front</button></div></div>
+<div class="stack small"><div class="label">Zoom</div><div class="segment" id="zoom"><button data-id="1" aria-pressed="true">1×</button><button data-id="2" aria-pressed="false">2×</button></div></div></div>
+<div class="row"><div class="stack"><label for="size">Resolution</label><select id="size"><option value="1280x720">720p HD</option><option selected value="1920x1080">1080p Full HD</option><option value="2560x1440">1440p QHD</option><option value="3840x2160">4K UHD</option></select></div>
+<div class="stack small"><label for="fps">Frame rate</label><select id="fps"><option value="30">30 FPS</option><option value="60">60 FPS</option></select></div></div>
+<label class="row audio"><span>Microphone<small>Include sound in the stream and recordings</small></span><input type="checkbox" id="mic"></label>
+</fieldset>
+<section id="live" hidden><div class="pulse"></div><h2 id="summary">Camera in use</h2><p id="destination"></p><p style="margin-top:16px">Preview and recording controls are on the laptop. Use Stop here or in the notification to end capture.</p></section>
+<button id="action">Start streaming</button>
+<p id="message" role="status"></p>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+let active=false,issue='',prev='';
+const preset=new URLSearchParams(location.hash.slice(1));
+for (const id of ['ip','key']) $(id).value=(preset.get(id)||'').slice(0,42);
+if(location.hash) $('subtitle').textContent='Check that the address and key match your own laptop before sharing your camera.';
+for(const group of document.querySelectorAll('.segment')) for(const b of group.children) b.onclick=()=>{for(const c of group.children)c.setAttribute('aria-pressed',String(c===b))};
+const selected=id=>$(id).querySelector('[aria-pressed=true]').dataset.id;
+window.updateStatus=(txt,busy)=>{
+  if(prev!==txt||active!==!!busy)issue='';prev=txt;active=!!busy;
+  $('message').textContent=issue||txt;
+  $('panel').hidden=active;$('live').hidden=!active;
+  $('title').textContent=active?'Camera session':'Connect your camera';
+  $('subtitle').hidden=active;
+  $('tag').textContent=active?(txt.startsWith('Live')?'Live':'Starting'):'Offline';
+  $('tag').classList.toggle('on',active);
+  $('action').textContent=active?'Stop streaming':'Start streaming';
+  $('action').classList.toggle('stop',active);
+};
+function invalid(msg){issue=msg;$('message').textContent=msg}
+$('action').onclick=()=>{
+  if(active){location.href='uc-control://stop';return}
+  const ip=$('ip').value.trim(),key=$('key').value.replace(/[\s-]/g,'').toLowerCase();
+  if(!/^(10\.\d{1,3}|192\.168|172\.(1[6-9]|2\d|3[01]))\.\d{1,3}\.\d{1,3}$/.test(ip)||ip.split('.').some(x=>+x>255||String(+x)!==x))return invalid('Enter the private IPv4 address shown on your PC.');
+  if(!/^[0-9a-f]{20}\d{8}$/.test(key))return invalid('Enter all seven groups from the PC pairing key.');
+  const [width,height]=$('size').value.split('x'),fps=$('fps').value,lens=selected('lens'),zoom=selected('zoom'),mic=+$('mic').checked;
+  $('summary').textContent=width+' × '+height+'  ·  '+fps+' FPS requested';
+  $('destination').textContent=ip+'  ·  '+(lens==='1'?'Rear':'Front')+'  ·  Mic '+(mic?'on':'off');
+  issue='';location.href='uc-control://start?'+new URLSearchParams({ip,key,width,height,fps,lens,zoom,mic});
+};
+</script>
+</body></html>

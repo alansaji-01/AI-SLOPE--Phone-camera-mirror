@@ -1,0 +1,67 @@
+ULTRACAM STUDIO    |    Personal test build 0.1.0    |    Windows 11 x64
+
+Keep the entire extracted folder together. No administrator access, USB debugging
+or system-wide installation is required by UltraCam.
+
+1. On Windows, check node -v in Terminal. This build was tested with Node 24.
+   If necessary, install Node.js 24 LTS from https://nodejs.org/ and reopen Terminal.
+   You also need Microsoft Edge or Google Chrome with H.264 WebCodecs decoding.
+   There is no npm install step. Rust, Java and FFmpeg are not runtime requirements.
+
+2. Run UltraCam.exe in this folder. This unsigned Win64 launcher starts Node from
+   Program Files. The receiver opens a local window. Keep the terminal open.
+   If you use another Node location or the EXE is flagged, leave protections on.
+   Review the scripts, open Terminal inside this folder and run
+
+       node .\receiver.cjs
+
+   If the window does not open, paste the private 127.0.0.1 link printed by
+   the receiver into Edge on the laptop. Never send this link to anyone.
+
+3. Install UltraCam.apk on the phone using the Android package installer.
+   Use the separate APK from this chat. Do not bypass a security block.
+   If you temporarily allow installs for your file manager, turn this back off.
+
+4. Put both devices on the same trusted Wi-Fi or use a USB data cable and turn
+   on USB tethering on the phone. Choose the Wi-Fi or USB/Ethernet IPv4 address
+   in the PC window. Use a private network only. Never forward port 47982.
+   If a firewall prompt appears, allow only on a trusted private profile.
+   USB tethering can use mobile data for other laptop traffic.
+
+5. Scan the PC's QR with a trusted local QR reader that can open the UltraCam
+   link, or type the displayed laptop address and all seven key groups into
+   UltraCam. Compare the details with your PC before starting. A key is valid
+   for five minutes and one connection. Never share screenshots of pairing.
+
+6. Start with Rear / 1x / 1080p / 30 FPS / mic OFF. Tap Start streaming.
+   Allow camera and notifications. Microphone permission is optional. Once
+   video appears, try switching apps. Stop before changing camera settings.
+   For 4K, test 30 FPS first. Try 60 only after checking stability and heat.
+   Android may interrupt capture for calls or competing camera apps.
+
+7. Record and Stop recording save an MKV clip locally to Videos\UltraCam
+   below your Windows home folder. The mic, when enabled, goes into the clip
+   even if the Listen control is off. Snapshots use the browser download folder.
+   Listen only with headphones if the phone is near the laptop.
+   Rotate and Mirror affect preview and snapshots. Clips retain sensor orientation.
+
+8. For use as a webcam in other Windows apps, install OBS Studio from
+   https://obsproject.com/ if needed. In UltraCam choose Clean view. In OBS add
+   Window Capture for the UltraCam Studio window, check the crop, fit to canvas
+   and select Start Virtual Camera. Choose OBS Virtual Camera in the calling app.
+   Choose a separate microphone there. Stop OBS sharing before leaving clean view
+   with Escape or a double-click. In clean view a disconnect blanks the feed.
+
+9. Tap Stop streaming on the phone or Stop on its notification. Disconnect on
+   the PC closes the link. Use Quit to end the receiver. A new connection needs
+   the fresh key. Do not leave a camera session unattended.
+
+If pairing fails, use New key and check the adapter and IP, clock on both devices,
+VPN, firewall profile and Wi-Fi client isolation. If no video arrives, try 720p
+at 30 FPS with the rear camera. If the camera is busy, end the competing video
+call first. Try 1x zoom if 2x is rejected. If the QR opens a search instead of
+UltraCam, cancel and enter the details manually. Do not paste the key online.
+
+This is a private development build. The receiver has been exercised on Linux
+with simulated streams. Windows startup, installation on the iQOO, background
+capture, Edge playback, USB tethering and OBS need physical-device testing.
